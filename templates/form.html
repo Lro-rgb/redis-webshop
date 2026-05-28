@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card shadow">
+    <div class="card-header bg-dark text-white">
+        <h4 class="mb-0">{% if action == 'add' %}Neues Produkt{% else %}Bearbeiten{% endif %}</h4>
+    </div>
+    <div class="card-body">
+        <form action="{% if action == 'add' %}/add{% else %}/edit/{{ p_id }}{% endif %}" method="POST">
+            <div class="mb-3">
+                <label>Verkäufer</label>
+                <select name="Verkaeufer_ID" class="form-select">
+                    <option value="">Keiner</option>
+                    {% for u in users %}
+                        <option value="{{ u.id }}" {% if product.Verkaeufer_ID == u.id %}selected{% endif %}>{{ u.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3"><label>Name</label><input type="text" name="Name" class="form-control" value="{{ product.Name | default('') }}" required></div>
+                <div class="col-md-6 mb-3"><label>Preis</label><input type="text" name="Preis" class="form-control" value="{{ product.Preis | default('') }}" required></div>
+                <div class="col-md-12 mb-3"><label>Beschreibung</label><textarea name="Beschreibung" class="form-control">{{ product.Beschreibung | default('') }}</textarea></div>
+                <div class="col-md-4 mb-3"><label>Kategorie</label><input type="text" name="Kategorie" class="form-control" value="{{ product.Kategorie | default('') }}"></div>
+                <div class="col-md-4 mb-3"><label>Lagerbestand</label><input type="text" name="Lagerbestand" class="form-control" value="{{ product.Lagerbestand | default('') }}"></div>
+                <div class="col-md-4 mb-3"><label>Hersteller</label><input type="text" name="Hersteller" class="form-control" value="{{ product.Hersteller | default('') }}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3"><label>Garantie</label><input type="text" name="Garantie" class="form-control" value="{{ product.Garantie | default('') }}"></div>
+                <div class="col-md-4 mb-3"><label>Grösse</label><input type="text" name="Groesse" class="form-control" value="{{ product.Groesse | default('') }}"></div>
+                <div class="col-md-4 mb-3"><label>Farbe</label><input type="text" name="Farbe" class="form-control" value="{{ product.Farbe | default('') }}"></div>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Speichern</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

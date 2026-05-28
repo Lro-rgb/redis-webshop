@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2 class="mb-4">Produkt-Übersicht</h2>
+<div class="row">
+    {% for p in products %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">{{ p.Name if p.Name else 'Ohne Namen' }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ p.Kategorie }}</h6>
+                <p class="card-text text-success fw-bold">CHF {{ p.Preis }}</p>
+                <div class="d-flex gap-2">
+                    <a href="/product/{{ p.id }}" class="btn btn-primary btn-sm">Details</a>
+                    {% if session.user_id %}
+                        <a href="/cart/add/{{ p.id }}" class="btn btn-outline-success btn-sm">In Warenkorb</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
