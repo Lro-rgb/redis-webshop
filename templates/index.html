@@ -1,23 +1,48 @@
 {% extends "layout.html" %}
 {% block content %}
-<h2 class="mb-4">Produkt-Übersicht</h2>
-<div class="row">
-    {% for p in products %}
-    <div class="col-md-4 mb-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">{{ p.Name if p.Name else 'Ohne Namen' }}</h5>
-                <h6 class="card-subtitle mb-2 text-muted">{{ p.Kategorie }}</h6>
-                <p class="card-text text-success fw-bold">CHF {{ p.Preis }}</p>
-                <div class="d-flex gap-2">
-                    <a href="/product/{{ p.id }}" class="btn btn-primary btn-sm">Details</a>
-                    {% if session.user_id %}
-                        <a href="/cart/add/{{ p.id }}" class="btn btn-outline-success btn-sm">In Warenkorb</a>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
+<header class="page-heading">
+    <div>
+        <h1>Produktübersicht</h1>
+        <p class="page-heading__meta">Alle verfügbaren Produkte im Shop.</p>
     </div>
+    <p class="page-heading__meta">{{ products|length }} Produkte</p>
+</header>
+
+<div class="product-grid">
+    {% for p in products %}
+        <article class="product-card">
+            <div>
+                <span class="product-card__category">{{ p.Kategorie or 'Keine Kategorie' }}</span>
+                <h2 class="product-card__title">{{ p.Name if p.Name else 'Ohne Namen' }}</h2>
+                {% if p.Beschreibung %}
+                    <p class="product-card__description">{{ p.Beschreibung }}</p>
+                {% endif %}
+            </div>
+
+            <dl class="product-card__facts">
+                <div>
+                    <dt>Preis</dt>
+                    <dd>CHF {{ p.Preis or '-' }}</dd>
+                </div>
+                <div>
+                    <dt>Lager</dt>
+                    <dd>{{ p.Lagerbestand or '-' }}</dd>
+                </div>
+                {% if p.Bewertung %}
+                    <div>
+                        <dt>Bewertung</dt>
+                        <dd>{{ p.Bewertung }}</dd>
+                    </div>
+                {% endif %}
+            </dl>
+
+            <div class="product-card__actions">
+                <a href="{{ url_for('detail', product_id=p.id) }}" class="btn btn-primary btn-sm">Details</a>
+                {% if session.user_id %}
+                    <a href="{{ url_for('cart_add', product_id=p.id) }}" class="btn btn-outline-success btn-sm">In Warenkorb</a>
+                {% endif %}
+            </div>
+        </article>
     {% endfor %}
 </div>
 {% endblock %}
