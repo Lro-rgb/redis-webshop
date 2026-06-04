@@ -6,12 +6,12 @@
         <div class="detail-actions d-flex gap-2">
             {% if session.role == 'Admin' %}
                 <a href="/edit/{{ p_id }}" class="btn btn-warning btn-sm">Bearbeiten</a>
-                <form action="/delete/{{ p_id }}" method="POST" class="d-inline">
-                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Löschen?');">Löschen</button>
+                <form action="/delete/{{ p_id }}" method="POST" class="d-inline" data-feedback-form novalidate>
+                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Löschen?');" data-loading-feedback data-loading-label="Löscht">Löschen</button>
                 </form>
             {% endif %}
             {% if session.user_id %}
-                <a href="/cart/add/{{ p_id }}" class="btn btn-success btn-sm">In Warenkorb</a>
+                <a href="/cart/add/{{ p_id }}" class="btn btn-success btn-sm" data-loading-feedback data-loading-label="Wird hinzugefügt">In Warenkorb</a>
             {% endif %}
         </div>
     </div>

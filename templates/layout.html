@@ -134,13 +134,19 @@
             overflow-wrap: anywhere;
             padding: 0.5rem 0.85rem;
             text-decoration: none;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.12s ease;
         }
 
         .nav-button:hover,
         .nav-button:focus {
             background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
             color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .nav-button:active {
+            transform: translateY(0);
         }
 
         .nav-button--primary {
@@ -174,6 +180,153 @@
         .table,
         .btn {
             overflow-wrap: anywhere;
+        }
+
+        .btn {
+            transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.12s ease;
+        }
+
+        .btn:not(:disabled):hover,
+        .btn:not(:disabled):focus {
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+            transform: translateY(-1px);
+        }
+
+        .btn:not(:disabled):active {
+            transform: translateY(0);
+        }
+
+        .btn.is-loading,
+        .nav-button.is-loading {
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .feedback-spinner {
+            animation: feedback-spin 0.7s linear infinite;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 999px;
+            display: inline-block;
+            height: 1rem;
+            margin-right: 0.45rem;
+            vertical-align: -0.15em;
+            width: 1rem;
+        }
+
+        @keyframes feedback-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .feedback-toast-container {
+            bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-width: min(380px, calc(100vw - 2rem));
+            position: fixed;
+            right: 1rem;
+            z-index: 1080;
+        }
+
+        .feedback-toast {
+            align-items: flex-start;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #64748b;
+            border-radius: 8px;
+            box-shadow: 0 18px 34px rgba(15, 23, 42, 0.2);
+            color: #0f172a;
+            display: grid;
+            gap: 0.75rem;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            padding: 0.85rem;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .feedback-toast.is-hiding {
+            opacity: 0;
+            transform: translateX(1rem);
+        }
+
+        .feedback-toast__icon {
+            align-items: center;
+            background: #64748b;
+            border-radius: 999px;
+            color: #ffffff;
+            display: inline-flex;
+            font-size: 0.85rem;
+            font-weight: 800;
+            height: 1.5rem;
+            justify-content: center;
+            line-height: 1;
+            width: 1.5rem;
+        }
+
+        .feedback-toast__message {
+            margin: 0;
+        }
+
+        .feedback-toast__close {
+            background: transparent;
+            border: 0;
+            color: #64748b;
+            font-size: 1.2rem;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .feedback-toast__close:hover,
+        .feedback-toast__close:focus {
+            color: #0f172a;
+        }
+
+        .feedback-toast--success {
+            border-left-color: #198754;
+        }
+
+        .feedback-toast--success .feedback-toast__icon {
+            background: #198754;
+        }
+
+        .feedback-toast--danger {
+            border-left-color: #dc3545;
+        }
+
+        .feedback-toast--danger .feedback-toast__icon {
+            background: #dc3545;
+        }
+
+        .feedback-toast--warning {
+            border-left-color: #ffc107;
+        }
+
+        .feedback-toast--warning .feedback-toast__icon {
+            background: #ffc107;
+            color: #111827;
+        }
+
+        .feedback-toast--info {
+            border-left-color: #0dcaf0;
+        }
+
+        .feedback-toast--info .feedback-toast__icon {
+            background: #0dcaf0;
+            color: #111827;
+        }
+
+        .form-control.is-invalid,
+        .form-select.is-invalid,
+        .was-validated .form-control:invalid,
+        .was-validated .form-select:invalid {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
+        }
+
+        .invalid-feedback {
+            font-weight: 600;
         }
 
         .page-heading {
@@ -480,6 +633,12 @@
                 font-size: 1.1rem;
             }
 
+            .feedback-toast-container {
+                left: 0.75rem;
+                max-width: none;
+                right: 0.75rem;
+            }
+
             .card-header {
                 padding: 0.75rem 1rem;
             }
@@ -524,14 +683,23 @@
         </div>
     </nav>
 
-    <main class="container shop-page">
-        {% with messages = get_flashed_messages(with_categories=true) %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        <div class="feedback-toast-container" data-toast-container aria-live="polite" aria-atomic="true">
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                    <div class="feedback-toast feedback-toast--{{ category }}" role="alert" data-auto-dismiss="6500">
+                        <span class="feedback-toast__icon" aria-hidden="true">
+                            {% if category == 'success' %}&#10003;{% elif category == 'danger' %}!{% elif category == 'warning' %}!{% else %}i{% endif %}
+                        </span>
+                        <p class="feedback-toast__message">{{ message }}</p>
+                        <button class="feedback-toast__close" type="button" aria-label="Benachrichtigung schliessen" data-toast-close>&times;</button>
+                    </div>
                 {% endfor %}
             {% endif %}
-        {% endwith %}
+        </div>
+    {% endwith %}
+
+    <main class="container shop-page">
 
         {% block content %}{% endblock %}
     </main>
@@ -542,29 +710,160 @@
             var menu = document.getElementById('mainNavigation');
             var navInner = toggle ? toggle.closest('.site-nav__inner') : null;
 
-            if (!toggle || !menu || !navInner) {
-                return;
+            if (toggle && menu && navInner) {
+                function setMenu(open) {
+                    navInner.classList.toggle('is-open', open);
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                }
+
+                toggle.addEventListener('click', function () {
+                    setMenu(!navInner.classList.contains('is-open'));
+                });
+
+                menu.addEventListener('click', function (event) {
+                    if (event.target.closest('a') && window.matchMedia('(max-width: 991.98px)').matches) {
+                        setMenu(false);
+                    }
+                });
+
+                window.addEventListener('resize', function () {
+                    if (!window.matchMedia('(max-width: 991.98px)').matches) {
+                        setMenu(false);
+                    }
+                });
             }
 
-            function setMenu(open) {
-                navInner.classList.toggle('is-open', open);
-                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            var toastContainer = document.querySelector('[data-toast-container]');
+
+            function closeToast(toast) {
+                if (!toast) {
+                    return;
+                }
+
+                toast.classList.add('is-hiding');
+                window.setTimeout(function () {
+                    toast.remove();
+                }, 220);
             }
 
-            toggle.addEventListener('click', function () {
-                setMenu(!navInner.classList.contains('is-open'));
+            function scheduleToast(toast) {
+                var delay = Number(toast.getAttribute('data-auto-dismiss') || 0);
+
+                if (delay > 0) {
+                    window.setTimeout(function () {
+                        closeToast(toast);
+                    }, delay);
+                }
+            }
+
+            function iconFor(category) {
+                if (category === 'success') {
+                    return '&#10003;';
+                }
+
+                if (category === 'info') {
+                    return 'i';
+                }
+
+                return '!';
+            }
+
+            function showToast(category, message) {
+                if (!toastContainer) {
+                    return;
+                }
+
+                var toast = document.createElement('div');
+                var icon = document.createElement('span');
+                var text = document.createElement('p');
+                var closeButton = document.createElement('button');
+
+                toast.className = 'feedback-toast feedback-toast--' + category;
+                toast.setAttribute('role', 'alert');
+                toast.setAttribute('data-auto-dismiss', '6500');
+
+                icon.className = 'feedback-toast__icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.innerHTML = iconFor(category);
+
+                text.className = 'feedback-toast__message';
+                text.textContent = message;
+
+                closeButton.className = 'feedback-toast__close';
+                closeButton.type = 'button';
+                closeButton.setAttribute('aria-label', 'Benachrichtigung schliessen');
+                closeButton.setAttribute('data-toast-close', '');
+                closeButton.innerHTML = '&times;';
+
+                toast.appendChild(icon);
+                toast.appendChild(text);
+                toast.appendChild(closeButton);
+                toastContainer.appendChild(toast);
+                scheduleToast(toast);
+            }
+
+            function setLoading(control) {
+                if (!control || control.classList.contains('is-loading')) {
+                    return;
+                }
+
+                var label = control.getAttribute('data-loading-label') || control.textContent.trim();
+                var spinner = document.createElement('span');
+                var labelElement = document.createElement('span');
+
+                spinner.className = 'feedback-spinner';
+                spinner.setAttribute('aria-hidden', 'true');
+                labelElement.textContent = label;
+
+                control.classList.add('is-loading');
+                control.setAttribute('aria-busy', 'true');
+                control.innerHTML = '';
+                control.appendChild(spinner);
+                control.appendChild(labelElement);
+
+                if (control.tagName === 'BUTTON') {
+                    control.disabled = true;
+                }
+            }
+
+            if (toastContainer) {
+                toastContainer.querySelectorAll('.feedback-toast').forEach(scheduleToast);
+                toastContainer.addEventListener('click', function (event) {
+                    var closeButton = event.target.closest('[data-toast-close]');
+
+                    if (closeButton) {
+                        closeToast(closeButton.closest('.feedback-toast'));
+                    }
+                });
+            }
+
+            document.querySelectorAll('[data-loading-feedback]').forEach(function (control) {
+                control.addEventListener('click', function (event) {
+                    if (event.defaultPrevented || (control.tagName === 'BUTTON' && control.type === 'submit')) {
+                        return;
+                    }
+
+                    if (control.tagName === 'A' && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || control.target === '_blank')) {
+                        return;
+                    }
+
+                    setLoading(control);
+                });
             });
 
-            menu.addEventListener('click', function (event) {
-                if (event.target.closest('a') && window.matchMedia('(max-width: 991.98px)').matches) {
-                    setMenu(false);
-                }
-            });
+            document.querySelectorAll('form[data-feedback-form]').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    form.classList.add('was-validated');
 
-            window.addEventListener('resize', function () {
-                if (!window.matchMedia('(max-width: 991.98px)').matches) {
-                    setMenu(false);
-                }
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        showToast('danger', 'Bitte korrigieren Sie die markierten Felder.');
+                        return;
+                    }
+
+                    setLoading(event.submitter || form.querySelector('[type="submit"]'));
+                });
             });
         });
     </script>

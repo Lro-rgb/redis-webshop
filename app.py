@@ -9,11 +9,64 @@ app.secret_key = "passwort1234"
 
 r = create_redis_client()
 
+
+def get_users():
+    users = []
+    for k in r.keys('user:*'):
+        if r.type(k) == 'hash':
+            users.append({"id": k.split(':')[1], "name": r.hget(k, "Username")})
+    return users
+
+
+def validate_product_form(form_data):
+    submitted_data = {}
+    clean_data = {}
+    errors = {}
+
+    for k, v in form_data.items():
+        value = v.strip()
+        submitted_data[k] = value
+        if value != "":
+            clean_data[k] = value
+
+    if not submitted_data.get("Name"):
+        errors["Name"] = "Bitte geben Sie einen Produktnamen ein."
+
+    price = submitted_data.get("Preis", "")
+    if not price:
+        errors["Preis"] = "Bitte geben Sie einen Preis ein."
+    else:
+        try:
+            if float(price) < 0:
+                errors["Preis"] = "Der Preis darf nicht negativ sein."
+        except ValueError:
+            errors["Preis"] = "Bitte geben Sie einen gültigen Preis ein."
+
+    stock = submitted_data.get("Lagerbestand", "")
+    if stock:
+        try:
+            if int(stock) < 0:
+                errors["Lagerbestand"] = "Der Lagerbestand darf nicht negativ sein."
+        except ValueError:
+            errors["Lagerbestand"] = "Bitte geben Sie eine ganze Zahl ein."
+
+    return clean_data, submitted_data, errors
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+
+        errors = {}
+        if not username:
+            errors["username"] = "Bitte geben Sie Ihren Benutzernamen ein."
+        if not password:
+            errors["password"] = "Bitte geben Sie Ihr Passwort ein."
+
+        if errors:
+            flash("Bitte füllen Sie die markierten Login-Felder aus.", "danger")
+            return render_template('login.html', username=username, errors=errors)
         
         keys = r.keys('user:*')
         for k in keys:
@@ -23,11 +76,16 @@ def login():
                     session['user_id'] = k.split(':')[1]
                     session['username'] = user.get('Username')
                     session['role'] = user.get('Rolle', 'Kunde')
-                    flash(f"Willkommen, {username}!", "success")
+                    flash(f"Login erfolgreich. Willkommen, {username}!", "success")
                     return redirect(url_for('index'))
         
-        flash("Ungültiger Benutzername oder Passwort", "danger")
-    return render_template('login.html')
+        flash("Login fehlgeschlagen: Benutzername oder Passwort ist falsch.", "danger")
+        errors = {
+            "username": "Bitte prüfen Sie den Benutzernamen.",
+            "password": "Bitte prüfen Sie das Passwort.",
+        }
+        return render_template('login.html', username=username, errors=errors)
+    return render_template('login.html', errors={})
 
 
 @app.errorhandler(redis.exceptions.ConnectionError)
@@ -92,12 +150,17 @@ def add():
         new_id = int(time.time())
         key = f"product:{new_id}"
         
-        form_data = request.form.to_dict()
-        clean_data = {}
-        
-        for k, v in form_data.items():
-            if v.strip() != "":
-                clean_data[k] = v.strip()
+        clean_data, submitted_data, errors = validate_product_form(request.form.to_dict())
+
+        if errors:
+            flash("Bitte korrigieren Sie die markierten Produktfelder.", "danger")
+            return render_template(
+                'form.html',
+                action="add",
+                product=submitted_data,
+                users=get_users(),
+                errors=errors,
+            )
                 
         r.hset(key, mapping=clean_data)
         
@@ -107,13 +170,7 @@ def add():
         flash(f"Produkt erfolgreich hinzugefügt!", "success")
         return redirect(url_for('index'))
     
-    user_keys = r.keys('user:*')
-    users =[]
-    for k in user_keys:
-        if r.type(k) == 'hash':
-            users.append({"id": k.split(':')[1], "name": r.hget(k, "Username")})
-    
-    return render_template('form.html', action="add", product={}, users=users)
+    return render_template('form.html', action="add", product={}, users=get_users(), errors={})
 
 @app.route('/edit/<product_id>', methods=['GET', 'POST'])
 def edit(product_id):
@@ -124,25 +181,31 @@ def edit(product_id):
     key = f"product:{product_id}"
     
     if request.method == 'POST':
-        form_data = request.form.to_dict()
-        for k, v in form_data.items():
-            if v.strip() == "":
+        clean_data, submitted_data, errors = validate_product_form(request.form.to_dict())
+
+        if errors:
+            flash("Bitte korrigieren Sie die markierten Produktfelder.", "danger")
+            return render_template(
+                'form.html',
+                action="edit",
+                product=submitted_data,
+                p_id=product_id,
+                users=get_users(),
+                errors=errors,
+            )
+
+        for k, v in submitted_data.items():
+            if v == "":
                 r.hdel(key, k)
             else:
-                r.hset(key, k, v.strip())
+                r.hset(key, k, clean_data[k])
                 
         flash("Produkt erfolgreich aktualisiert", "success")
         return redirect(url_for('detail', product_id=product_id))
 
     product = r.hgetall(key)
-    
-    user_keys = r.keys('user:*')
-    users =[]
-    for k in user_keys:
-        if r.type(k) == 'hash':
-            users.append({"id": k.split(':')[1], "name": r.hget(k, "Username")})
-    
-    return render_template('form.html', action="edit", product=product, p_id=product_id, users=users)
+
+    return render_template('form.html', action="edit", product=product, p_id=product_id, users=get_users(), errors={})
 
 @app.route('/delete/<product_id>', methods=['POST'])
 def delete(product_id):

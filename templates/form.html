@@ -1,14 +1,15 @@
 {% extends "layout.html" %}
 {% block content %}
+{% set form_errors = errors|default({}) %}
 <div class="card shadow">
     <div class="card-header bg-dark text-white">
         <h4 class="mb-0">{% if action == 'add' %}Neues Produkt{% else %}Bearbeiten{% endif %}</h4>
     </div>
     <div class="card-body">
-        <form action="{% if action == 'add' %}/add{% else %}/edit/{{ p_id }}{% endif %}" method="POST">
+        <form action="{% if action == 'add' %}/add{% else %}/edit/{{ p_id }}{% endif %}" method="POST" data-feedback-form novalidate>
             <div class="mb-3">
-                <label>Verkäufer</label>
-                <select name="Verkaeufer_ID" class="form-select">
+                <label for="product-seller">Verkäufer</label>
+                <select id="product-seller" name="Verkaeufer_ID" class="form-select">
                     <option value="">Keiner</option>
                     {% for u in users %}
                         <option value="{{ u.id }}" {% if product.Verkaeufer_ID == u.id %}selected{% endif %}>{{ u.name }}</option>
@@ -16,19 +17,49 @@
                 </select>
             </div>
             <div class="row">
-                <div class="col-md-6 mb-3"><label>Name</label><input type="text" name="Name" class="form-control" value="{{ product.Name | default('') }}" required></div>
-                <div class="col-md-6 mb-3"><label>Preis</label><input type="text" name="Preis" class="form-control" value="{{ product.Preis | default('') }}" required></div>
-                <div class="col-md-12 mb-3"><label>Beschreibung</label><textarea name="Beschreibung" class="form-control">{{ product.Beschreibung | default('') }}</textarea></div>
-                <div class="col-md-4 mb-3"><label>Kategorie</label><input type="text" name="Kategorie" class="form-control" value="{{ product.Kategorie | default('') }}"></div>
-                <div class="col-md-4 mb-3"><label>Lagerbestand</label><input type="text" name="Lagerbestand" class="form-control" value="{{ product.Lagerbestand | default('') }}"></div>
-                <div class="col-md-4 mb-3"><label>Hersteller</label><input type="text" name="Hersteller" class="form-control" value="{{ product.Hersteller | default('') }}"></div>
+                <div class="col-md-6 mb-3">
+                    <label for="product-name">Name</label>
+                    <input id="product-name" type="text" name="Name" class="form-control {% if form_errors.Name %}is-invalid{% endif %}" value="{{ product.Name | default('') }}" required>
+                    <div class="invalid-feedback">{{ form_errors.Name or 'Bitte geben Sie einen Produktnamen ein.' }}</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="product-price">Preis</label>
+                    <input id="product-price" type="number" name="Preis" class="form-control {% if form_errors.Preis %}is-invalid{% endif %}" value="{{ product.Preis | default('') }}" min="0" step="0.01" inputmode="decimal" required>
+                    <div class="invalid-feedback">{{ form_errors.Preis or 'Bitte geben Sie einen gültigen Preis ein.' }}</div>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label for="product-description">Beschreibung</label>
+                    <textarea id="product-description" name="Beschreibung" class="form-control">{{ product.Beschreibung | default('') }}</textarea>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="product-category">Kategorie</label>
+                    <input id="product-category" type="text" name="Kategorie" class="form-control" value="{{ product.Kategorie | default('') }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="product-stock">Lagerbestand</label>
+                    <input id="product-stock" type="number" name="Lagerbestand" class="form-control {% if form_errors.Lagerbestand %}is-invalid{% endif %}" value="{{ product.Lagerbestand | default('') }}" min="0" step="1" inputmode="numeric">
+                    <div class="invalid-feedback">{{ form_errors.Lagerbestand or 'Bitte geben Sie eine ganze Zahl ein.' }}</div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="product-manufacturer">Hersteller</label>
+                    <input id="product-manufacturer" type="text" name="Hersteller" class="form-control" value="{{ product.Hersteller | default('') }}">
+                </div>
             </div>
             <div class="row">
-                <div class="col-md-4 mb-3"><label>Garantie</label><input type="text" name="Garantie" class="form-control" value="{{ product.Garantie | default('') }}"></div>
-                <div class="col-md-4 mb-3"><label>Grösse</label><input type="text" name="Groesse" class="form-control" value="{{ product.Groesse | default('') }}"></div>
-                <div class="col-md-4 mb-3"><label>Farbe</label><input type="text" name="Farbe" class="form-control" value="{{ product.Farbe | default('') }}"></div>
+                <div class="col-md-4 mb-3">
+                    <label for="product-warranty">Garantie</label>
+                    <input id="product-warranty" type="text" name="Garantie" class="form-control" value="{{ product.Garantie | default('') }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="product-size">Grösse</label>
+                    <input id="product-size" type="text" name="Groesse" class="form-control" value="{{ product.Groesse | default('') }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="product-color">Farbe</label>
+                    <input id="product-color" type="text" name="Farbe" class="form-control" value="{{ product.Farbe | default('') }}">
+                </div>
             </div>
-            <button type="submit" class="btn btn-success w-100">Speichern</button>
+            <button type="submit" class="btn btn-success w-100" data-loading-feedback data-loading-label="Speichert">Speichern</button>
         </form>
     </div>
 </div>
