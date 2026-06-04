@@ -4,7 +4,7 @@
 <div class="card shadow">
     <div class="card-body">
         {% if items %}
-        <table class="table">
+        <table class="table cart-table">
             <thead>
                 <tr>
                     <th>Produkt</th>
@@ -17,11 +17,11 @@
             <tbody>
                 {% for item in items %}
                 <tr>
-                    <td>{{ item.name }}</td>
-                    <td>{{ item.amount }}</td>
-                    <td>CHF {{ "%.2f"|format(item.price) }}</td>
-                    <td>CHF {{ "%.2f"|format(item.subtotal) }}</td>
-                    <td>
+                    <td data-label="Produkt">{{ item.name }}</td>
+                    <td data-label="Menge">{{ item.amount }}</td>
+                    <td data-label="Einzelpreis">CHF {{ "%.2f"|format(item.price) }}</td>
+                    <td data-label="Subtotal">CHF {{ "%.2f"|format(item.subtotal) }}</td>
+                    <td data-label="Aktion">
                         <a href="/cart/remove/{{ item.id }}" class="btn btn-danger btn-sm">Entfernen</a>
                     </td>
                 </tr>

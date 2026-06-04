@@ -2,12 +2,24 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Redis Webshop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             background: #f4f6f8;
             color: #1f2937;
+            min-width: 320px;
         }
 
         .site-nav {
@@ -18,7 +30,7 @@
 
         .site-nav__inner {
             display: grid;
-            grid-template-columns: minmax(170px, 1fr) auto minmax(260px, 1fr);
+            grid-template-columns: minmax(170px, 1fr) minmax(0, 2fr);
             gap: 1rem;
             align-items: center;
             min-height: 72px;
@@ -36,12 +48,60 @@
             color: #ffffff;
         }
 
+        .site-nav__toggle {
+            align-items: center;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 8px;
+            display: none;
+            justify-content: center;
+            min-height: 44px;
+            min-width: 44px;
+            padding: 0.55rem;
+        }
+
+        .menu-bars,
+        .menu-bars::before,
+        .menu-bars::after {
+            background: #ffffff;
+            border-radius: 2px;
+            display: block;
+            height: 2px;
+            width: 1.45rem;
+        }
+
+        .menu-bars {
+            position: relative;
+        }
+
+        .menu-bars::before,
+        .menu-bars::after {
+            content: "";
+            left: 0;
+            position: absolute;
+        }
+
+        .menu-bars::before {
+            top: -7px;
+        }
+
+        .menu-bars::after {
+            top: 7px;
+        }
+
+        .site-nav__menu {
+            align-items: center;
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr);
+        }
+
         .site-nav__main,
         .site-nav__actions {
+            align-items: center;
             display: flex;
             flex-wrap: wrap;
             gap: 0.5rem;
-            align-items: center;
         }
 
         .site-nav__main {
@@ -71,6 +131,7 @@
             display: inline-flex;
             font-weight: 600;
             min-height: 40px;
+            overflow-wrap: anywhere;
             padding: 0.5rem 0.85rem;
             text-decoration: none;
             transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -96,6 +157,23 @@
             background: #ffffff;
             border-color: #ffffff;
             color: #182235;
+        }
+
+        .shop-page,
+        .card,
+        .alert,
+        .table,
+        .btn,
+        .form-control,
+        .form-select {
+            max-width: 100%;
+        }
+
+        .card,
+        .alert,
+        .table,
+        .btn {
+            overflow-wrap: anywhere;
         }
 
         .page-heading {
@@ -179,22 +257,235 @@
             margin: 0;
         }
 
+        .product-card__actions,
+        .product-actions,
+        .detail-actions {
+            flex-wrap: wrap;
+        }
+
         .product-card__actions {
             display: flex;
-            flex-wrap: wrap;
             gap: 0.5rem;
             margin-top: auto;
         }
 
-        @media (max-width: 768px) {
+        .detail-actions form {
+            margin: 0;
+        }
+
+        .detail-table,
+        .cart-table {
+            table-layout: fixed;
+        }
+
+        .detail-table th,
+        .detail-table td,
+        .cart-table th,
+        .cart-table td {
+            overflow-wrap: anywhere;
+            vertical-align: top;
+        }
+
+        @media (max-width: 991.98px) {
+            .site-nav {
+                margin-bottom: 1rem;
+            }
+
             .site-nav__inner {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr auto;
+                min-height: 0;
                 padding: 0.85rem 0;
+            }
+
+            .site-nav__brand {
+                align-items: center;
+                display: inline-flex;
+                min-height: 44px;
+            }
+
+            .site-nav__toggle {
+                display: inline-flex;
+            }
+
+            .site-nav__menu {
+                border-top: 1px solid rgba(255, 255, 255, 0.18);
+                display: none;
+                grid-column: 1 / -1;
+                grid-template-columns: 1fr;
+                padding-top: 0.75rem;
+                width: 100%;
+            }
+
+            .site-nav__inner.is-open .site-nav__menu {
+                display: grid;
             }
 
             .site-nav__main,
             .site-nav__actions {
                 justify-content: flex-start;
+            }
+
+            .nav-button,
+            .site-nav__user {
+                min-height: 44px;
+            }
+
+            .site-nav__user {
+                align-items: center;
+                display: inline-flex;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .shop-page {
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+
+            .page-heading h1,
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .card-body {
+                padding: 1rem;
+            }
+
+            .btn {
+                align-items: center;
+                display: inline-flex;
+                justify-content: center;
+                line-height: 1.2;
+                min-height: 44px;
+                white-space: normal;
+            }
+
+            .btn-sm {
+                font-size: 1rem;
+                padding: 0.55rem 0.75rem;
+            }
+
+            .form-control,
+            .form-select {
+                font-size: 16px;
+                min-height: 44px;
+            }
+
+            .product-card__actions .btn,
+            .product-actions .btn,
+            .detail-actions,
+            .detail-actions .btn,
+            .detail-actions form,
+            .detail-actions form button {
+                width: 100%;
+            }
+
+            .product-detail-header {
+                align-items: stretch !important;
+            }
+
+            .detail-table,
+            .detail-table tbody,
+            .detail-table tr,
+            .detail-table th,
+            .detail-table td {
+                display: block;
+                width: 100% !important;
+            }
+
+            .detail-table tr {
+                border-bottom: 1px solid #dee2e6;
+            }
+
+            .detail-table th,
+            .detail-table td {
+                border: 0;
+                padding: 0.55rem 0.75rem;
+            }
+
+            .detail-table th {
+                background: #f8f9fa;
+            }
+
+            .cart-table {
+                border: 0;
+            }
+
+            .cart-table thead {
+                display: none;
+            }
+
+            .cart-table,
+            .cart-table tbody,
+            .cart-table tfoot,
+            .cart-table tr,
+            .cart-table td,
+            .cart-table th {
+                display: block;
+                width: 100%;
+            }
+
+            .cart-table tbody tr {
+                background: #ffffff;
+                border: 1px solid #dee2e6;
+                border-radius: 0.5rem;
+                margin-bottom: 0.75rem;
+                padding: 0.5rem 0.75rem;
+            }
+
+            .cart-table tbody td {
+                align-items: center;
+                border: 0;
+                display: flex;
+                gap: 1rem;
+                justify-content: space-between;
+                padding: 0.5rem 0;
+            }
+
+            .cart-table tbody td::before {
+                color: #495057;
+                content: attr(data-label);
+                flex: 0 0 42%;
+                font-weight: 600;
+            }
+
+            .cart-table tbody td[data-label="Aktion"] {
+                display: block;
+            }
+
+            .cart-table tbody td[data-label="Aktion"]::before {
+                display: block;
+                margin-bottom: 0.4rem;
+            }
+
+            .cart-table tbody td .btn,
+            .cart-table tfoot .btn {
+                width: 100%;
+            }
+
+            .cart-table tfoot tr {
+                border-top: 2px solid #212529;
+                padding-top: 0.75rem;
+            }
+
+            .cart-table tfoot th {
+                border: 0;
+                padding: 0.35rem 0;
+                text-align: left !important;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .site-nav__brand {
+                font-size: 1.1rem;
+            }
+
+            .card-header {
+                padding: 0.75rem 1rem;
+            }
+
+            .alert {
+                padding: 0.75rem;
             }
         }
     </style>
@@ -206,29 +497,34 @@
     <nav class="site-nav" aria-label="Hauptnavigation">
         <div class="container site-nav__inner">
             <a class="site-nav__brand" href="{{ url_for('index') }}">Redis Shop</a>
+            <button class="site-nav__toggle" type="button" aria-controls="mainNavigation" aria-expanded="false" aria-label="Navigation oeffnen oder schliessen" data-menu-toggle>
+                <span class="menu-bars" aria-hidden="true"></span>
+            </button>
 
-            <div class="site-nav__main">
-                {% if session.user_id %}
-                    <a class="nav-button nav-button--primary {% if products_active %}is-active{% endif %}" href="{{ url_for('index') }}" {% if products_active %}aria-current="page"{% endif %}>Produkte</a>
-                    {% if session.role == 'Admin' %}
-                        <a class="nav-button {% if current_page == 'add' %}is-active{% endif %}" href="{{ url_for('add') }}" {% if current_page == 'add' %}aria-current="page"{% endif %}>Produkt hinzufügen</a>
+            <div class="site-nav__menu" id="mainNavigation">
+                <div class="site-nav__main">
+                    {% if session.user_id %}
+                        <a class="nav-button nav-button--primary {% if products_active %}is-active{% endif %}" href="{{ url_for('index') }}" {% if products_active %}aria-current="page"{% endif %}>Produkte</a>
+                        {% if session.role == 'Admin' %}
+                            <a class="nav-button {% if current_page == 'add' %}is-active{% endif %}" href="{{ url_for('add') }}" {% if current_page == 'add' %}aria-current="page"{% endif %}>Produkt hinzufügen</a>
+                        {% endif %}
                     {% endif %}
-                {% endif %}
-            </div>
+                </div>
 
-            <div class="site-nav__actions">
-                {% if session.user_id %}
-                    <span class="site-nav__user">{{ session.username }}<span class="site-nav__role">{{ session.role }}</span></span>
-                    <a class="nav-button {% if current_page == 'cart' %}is-active{% endif %}" href="{{ url_for('cart') }}" {% if current_page == 'cart' %}aria-current="page"{% endif %}>Warenkorb</a>
-                    <a class="nav-button nav-button--ghost" href="{{ url_for('logout') }}">Logout</a>
-                {% else %}
-                    <a class="nav-button {% if current_page == 'login' %}is-active{% endif %}" href="{{ url_for('login') }}" {% if current_page == 'login' %}aria-current="page"{% endif %}>Login</a>
-                {% endif %}
+                <div class="site-nav__actions">
+                    {% if session.user_id %}
+                        <span class="site-nav__user">{{ session.username }}<span class="site-nav__role">{{ session.role }}</span></span>
+                        <a class="nav-button {% if current_page == 'cart' %}is-active{% endif %}" href="{{ url_for('cart') }}" {% if current_page == 'cart' %}aria-current="page"{% endif %}>Warenkorb</a>
+                        <a class="nav-button nav-button--ghost" href="{{ url_for('logout') }}">Logout</a>
+                    {% else %}
+                        <a class="nav-button {% if current_page == 'login' %}is-active{% endif %}" href="{{ url_for('login') }}" {% if current_page == 'login' %}aria-current="page"{% endif %}>Login</a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
 
-    <div class="container">
+    <main class="container shop-page">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
@@ -238,6 +534,39 @@
         {% endwith %}
 
         {% block content %}{% endblock %}
-    </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var toggle = document.querySelector('[data-menu-toggle]');
+            var menu = document.getElementById('mainNavigation');
+            var navInner = toggle ? toggle.closest('.site-nav__inner') : null;
+
+            if (!toggle || !menu || !navInner) {
+                return;
+            }
+
+            function setMenu(open) {
+                navInner.classList.toggle('is-open', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            toggle.addEventListener('click', function () {
+                setMenu(!navInner.classList.contains('is-open'));
+            });
+
+            menu.addEventListener('click', function (event) {
+                if (event.target.closest('a') && window.matchMedia('(max-width: 991.98px)').matches) {
+                    setMenu(false);
+                }
+            });
+
+            window.addEventListener('resize', function () {
+                if (!window.matchMedia('(max-width: 991.98px)').matches) {
+                    setMenu(false);
+                }
+            });
+        });
+    </script>
 </body>
 </html>

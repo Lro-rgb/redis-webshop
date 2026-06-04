@@ -36,7 +36,7 @@
                 {% endif %}
             </dl>
 
-            <div class="product-card__actions">
+            <div class="product-card__actions product-actions">
                 <a href="{{ url_for('detail', product_id=p.id) }}" class="btn btn-primary btn-sm">Details</a>
                 {% if session.user_id %}
                     <a href="{{ url_for('cart_add', product_id=p.id) }}" class="btn btn-outline-success btn-sm">In Warenkorb</a>
