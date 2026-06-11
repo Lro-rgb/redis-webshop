@@ -283,20 +283,48 @@
             align-items: flex-start;
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-left: 5px solid #64748b;
+            border-left: 5px solid var(--toast-accent, #64748b);
             border-radius: 8px;
             box-shadow: 0 18px 34px rgba(15, 23, 42, 0.2);
             color: #0f172a;
             display: grid;
             gap: 0.75rem;
             grid-template-columns: auto minmax(0, 1fr) auto;
+            overflow: hidden;
             padding: 0.85rem;
+            position: relative;
             transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .feedback-toast::after {
+            background: var(--toast-accent, #64748b);
+            bottom: 0;
+            content: "";
+            height: 3px;
+            left: 0;
+            position: absolute;
+            right: 0;
+            transform: scaleX(1);
+            transform-origin: left center;
+        }
+
+        .feedback-toast.is-counting::after {
+            animation: toast-progress var(--toast-duration, 5s) linear forwards;
         }
 
         .feedback-toast.is-hiding {
             opacity: 0;
             transform: translateX(1rem);
+        }
+
+        @keyframes toast-progress {
+            from {
+                transform: scaleX(1);
+            }
+
+            to {
+                transform: scaleX(0);
+            }
         }
 
         .feedback-toast__icon {
@@ -332,7 +360,7 @@
         }
 
         .feedback-toast--success {
-            border-left-color: #198754;
+            --toast-accent: #198754;
         }
 
         .feedback-toast--success .feedback-toast__icon {
@@ -340,7 +368,7 @@
         }
 
         .feedback-toast--danger {
-            border-left-color: #dc3545;
+            --toast-accent: #dc3545;
         }
 
         .feedback-toast--danger .feedback-toast__icon {
@@ -348,7 +376,7 @@
         }
 
         .feedback-toast--warning {
-            border-left-color: #ffc107;
+            --toast-accent: #ffc107;
         }
 
         .feedback-toast--warning .feedback-toast__icon {
@@ -357,7 +385,7 @@
         }
 
         .feedback-toast--info {
-            border-left-color: #0dcaf0;
+            --toast-accent: #0dcaf0;
         }
 
         .feedback-toast--info .feedback-toast__icon {
@@ -750,7 +778,7 @@
         <div class="feedback-toast-container" data-toast-container aria-live="polite" aria-atomic="true">
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="feedback-toast feedback-toast--{{ category }}" role="alert" data-auto-dismiss="6500">
+                    <div class="feedback-toast feedback-toast--{{ category }}" role="alert" data-auto-dismiss="5000">
                         <span class="feedback-toast__icon" aria-hidden="true">
                             {% if category == 'success' %}&#10003;{% elif category == 'danger' %}!{% elif category == 'warning' %}!{% else %}i{% endif %}
                         </span>
@@ -813,6 +841,8 @@
                 var delay = Number(toast.getAttribute('data-auto-dismiss') || 0);
 
                 if (delay > 0) {
+                    toast.style.setProperty('--toast-duration', delay + 'ms');
+                    toast.classList.add('is-counting');
                     window.setTimeout(function () {
                         closeToast(toast);
                     }, delay);
@@ -843,7 +873,7 @@
 
                 toast.className = 'feedback-toast feedback-toast--' + category;
                 toast.setAttribute('role', 'alert');
-                toast.setAttribute('data-auto-dismiss', '6500');
+                toast.setAttribute('data-auto-dismiss', '5000');
 
                 icon.className = 'feedback-toast__icon';
                 icon.setAttribute('aria-hidden', 'true');
