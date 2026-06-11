@@ -2,8 +2,8 @@
 {% block content %}
 <header class="page-heading">
     <div>
-        <h1>Produktübersicht</h1>
-        <p class="page-heading__meta">Alle verfügbaren Produkte im Shop.</p>
+        <h1>Produkt&uuml;bersicht</h1>
+        <p class="page-heading__meta">Alle verf&uuml;gbaren Produkte im Shop.</p>
     </div>
     <p class="page-heading__meta">{{ products|length }} Produkte</p>
 </header>
@@ -38,8 +38,8 @@
 
             <div class="product-card__actions product-actions">
                 <a href="{{ url_for('detail', product_id=p.id) }}" class="btn btn-primary btn-sm">Details</a>
-                {% if session.user_id %}
-                    <a href="{{ url_for('cart_add', product_id=p.id) }}" class="btn btn-outline-success btn-sm" data-loading-feedback data-loading-label="Wird hinzugefügt">In Warenkorb</a>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('cart_add', product_id=p.id) }}" class="btn btn-outline-success btn-sm" data-loading-feedback data-loading-label="Wird hinzugefuegt">In Warenkorb</a>
                 {% endif %}
             </div>
         </article>

@@ -123,6 +123,26 @@
             margin-left: 0.25rem;
         }
 
+        .site-nav__user-chip {
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 8px;
+            color: #e5e7eb;
+            display: inline-flex;
+            gap: 0.5rem;
+            min-height: 40px;
+            padding: 0.5rem 0.85rem;
+        }
+
+        .site-nav__role-badge {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.12rem 0.55rem;
+        }
+
         .nav-button {
             align-items: center;
             border: 1px solid rgba(255, 255, 255, 0.22);
@@ -155,6 +175,18 @@
             color: #ffffff;
         }
 
+        .nav-button--login {
+            background: #198754;
+            border-color: #198754;
+            color: #ffffff;
+        }
+
+        .nav-button--logout {
+            background: transparent;
+            border-color: rgba(220, 53, 69, 0.95);
+            color: #ffb7c0;
+        }
+
         .nav-button--ghost {
             background: transparent;
         }
@@ -163,6 +195,22 @@
             background: #ffffff;
             border-color: #ffffff;
             color: #182235;
+        }
+
+        .site-nav__admin-divider {
+            width: 1px;
+            align-self: stretch;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .site-nav__section-label {
+            align-items: center;
+            color: #ffc107;
+            display: inline-flex;
+            font-size: 0.75rem;
+            font-weight: 700;
+            min-height: 40px;
+            text-transform: uppercase;
         }
 
         .shop-page,
@@ -487,6 +535,15 @@
                 align-items: center;
                 display: inline-flex;
             }
+
+            .site-nav__user-chip {
+                width: 100%;
+            }
+
+            .site-nav__admin-divider {
+                height: 1px;
+                width: 100%;
+            }
         }
 
         @media (max-width: 767.98px) {
@@ -651,7 +708,8 @@
 </head>
 <body>
     {% set current_page = request.endpoint %}
-    {% set products_active = current_page in ['index', 'detail', 'edit'] %}
+    {% set shop_active = current_page in ['index', 'detail', 'cart'] %}
+    {% set admin_active = current_page in ['add', 'edit'] %}
 
     <nav class="site-nav" aria-label="Hauptnavigation">
         <div class="container site-nav__inner">
@@ -662,21 +720,26 @@
 
             <div class="site-nav__menu" id="mainNavigation">
                 <div class="site-nav__main">
-                    {% if session.user_id %}
-                        <a class="nav-button nav-button--primary {% if products_active %}is-active{% endif %}" href="{{ url_for('index') }}" {% if products_active %}aria-current="page"{% endif %}>Produkte</a>
-                        {% if session.role == 'Admin' %}
-                            <a class="nav-button {% if current_page == 'add' %}is-active{% endif %}" href="{{ url_for('add') }}" {% if current_page == 'add' %}aria-current="page"{% endif %}>Produkt hinzufügen</a>
-                        {% endif %}
+                    {% if current_user.is_authenticated %}
+                        <a class="nav-button nav-button--primary {% if shop_active %}is-active{% endif %}" href="{{ url_for('index') }}" {% if current_page == 'index' %}aria-current="page"{% endif %}>Produkte</a>
+                        <a class="nav-button {% if current_page == 'cart' %}is-active{% endif %}" href="{{ url_for('cart') }}" {% if current_page == 'cart' %}aria-current="page"{% endif %}>Warenkorb</a>
                     {% endif %}
                 </div>
 
                 <div class="site-nav__actions">
-                    {% if session.user_id %}
-                        <span class="site-nav__user">{{ session.username }}<span class="site-nav__role">{{ session.role }}</span></span>
-                        <a class="nav-button {% if current_page == 'cart' %}is-active{% endif %}" href="{{ url_for('cart') }}" {% if current_page == 'cart' %}aria-current="page"{% endif %}>Warenkorb</a>
-                        <a class="nav-button nav-button--ghost" href="{{ url_for('logout') }}">Logout</a>
+                    {% if current_user.is_authenticated %}
+                        <span class="site-nav__user-chip">
+                            <span class="site-nav__user">{{ current_user.username }}</span>
+                            <span class="site-nav__role-badge">{{ current_user.role }}</span>
+                        </span>
+                        {% if current_user.is_admin %}
+                            <span class="site-nav__admin-divider" aria-hidden="true"></span>
+                            <span class="site-nav__section-label">Verwaltung</span>
+                            <a class="nav-button {% if admin_active %}is-active{% endif %}" href="{{ url_for('add') }}" {% if current_page == 'add' %}aria-current="page"{% endif %}>Neues Produkt</a>
+                        {% endif %}
+                        <a class="nav-button nav-button--logout" href="{{ url_for('logout') }}">Logout</a>
                     {% else %}
-                        <a class="nav-button {% if current_page == 'login' %}is-active{% endif %}" href="{{ url_for('login') }}" {% if current_page == 'login' %}aria-current="page"{% endif %}>Login</a>
+                        <a class="nav-button nav-button--login {% if current_page == 'login' %}is-active{% endif %}" href="{{ url_for('login') }}" {% if current_page == 'login' %}aria-current="page"{% endif %}>Login</a>
                     {% endif %}
                 </div>
             </div>

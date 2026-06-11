@@ -6,7 +6,7 @@
         <div class="card shadow">
             <div class="card-header bg-primary text-white">Login</div>
             <div class="card-body">
-                <form action="/login" method="POST" data-feedback-form novalidate>
+                <form action="{{ url_for('login') }}" method="POST" data-feedback-form novalidate>
                     <div class="mb-3">
                         <label for="login-username">Benutzername</label>
                         <input id="login-username" type="text" name="username" class="form-control {% if form_errors.username %}is-invalid{% endif %}" value="{{ username|default('') }}" autocomplete="username" required>
@@ -17,7 +17,7 @@
                         <input id="login-password" type="password" name="password" class="form-control {% if form_errors.password %}is-invalid{% endif %}" autocomplete="current-password" required>
                         <div class="invalid-feedback">{{ form_errors.password or 'Bitte geben Sie Ihr Passwort ein.' }}</div>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100" data-loading-feedback data-loading-label="Login wird geprüft">Einloggen</button>
+                    <button type="submit" class="btn btn-primary w-100" data-loading-feedback data-loading-label="Login wird geprueft">Einloggen</button>
                 </form>
             </div>
             <div class="card-footer text-muted small">

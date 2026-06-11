@@ -22,7 +22,7 @@
                     <td data-label="Einzelpreis">CHF {{ "%.2f"|format(item.price) }}</td>
                     <td data-label="Subtotal">CHF {{ "%.2f"|format(item.subtotal) }}</td>
                     <td data-label="Aktion">
-                        <a href="/cart/remove/{{ item.id }}" class="btn btn-danger btn-sm" data-loading-feedback data-loading-label="Entfernt">Entfernen</a>
+                        <a href="{{ url_for('cart_remove', product_id=item.id) }}" class="btn btn-danger btn-sm" data-loading-feedback data-loading-label="Entfernt">Entfernen</a>
                     </td>
                 </tr>
                 {% endfor %}
