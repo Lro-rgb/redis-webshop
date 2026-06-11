@@ -197,6 +197,12 @@
             color: #182235;
         }
 
+        .nav-button--login.is-active {
+            background: #198754;
+            border-color: #198754;
+            color: #ffffff;
+        }
+
         .site-nav__admin-divider {
             width: 1px;
             align-self: stretch;
@@ -737,7 +743,6 @@
 <body>
     {% set current_page = request.endpoint %}
     {% set shop_active = current_page in ['index', 'detail', 'cart'] %}
-    {% set admin_active = current_page in ['add', 'edit'] %}
 
     <nav class="site-nav" aria-label="Hauptnavigation">
         <div class="container site-nav__inner">
@@ -763,7 +768,7 @@
                         {% if current_user.is_admin %}
                             <span class="site-nav__admin-divider" aria-hidden="true"></span>
                             <span class="site-nav__section-label">Verwaltung</span>
-                            <a class="nav-button {% if admin_active %}is-active{% endif %}" href="{{ url_for('add') }}" {% if current_page == 'add' %}aria-current="page"{% endif %}>Neues Produkt</a>
+                            <a class="nav-button {% if current_page == 'add' %}is-active{% endif %}" href="{{ url_for('add') }}" {% if current_page == 'add' %}aria-current="page"{% endif %}>Neues Produkt</a>
                         {% endif %}
                         <a class="nav-button nav-button--logout" href="{{ url_for('logout') }}">Logout</a>
                     {% else %}
